@@ -19,6 +19,7 @@ build/
 # Données et modèles : versionnés par DVC, pas par Git
 /data/*
 !/data/README.md
+!/data/sources.md
 *.mp4
 *.avi
 *.mov
