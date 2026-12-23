@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets : ne jamais committer
+.env
+*.pem
+*.key
+
+# Données et modèles : versionnés par DVC, pas par Git
+/data/*
+!/data/README.md
+*.mp4
+*.avi
+*.mov
+*.pt
+*.onnx
+runs/
+mlruns/
+
+# Node / frontend
+node_modules/
+.next/
+
+# Éditeurs / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Réglages locaux de Claude Code
+.claude/
+
+# Logo source haute résolution (la version optimisée est dans docs/assets/)
+/Logo.png

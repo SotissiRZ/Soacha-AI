@@ -1,0 +1,50 @@
+# Services d'infrastructure pour le développement local.
+# Démarrage :  docker compose --env-file .env -f infra/docker-compose.yml up -d
+# Arrêt :      docker compose -f infra/docker-compose.yml down
+
+name: soacha
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16   # PostgreSQL 16 + extension de recherche vectorielle
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-soacha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-soacha}
+      POSTGRES_DB: ${POSTGRES_DB:-soacha}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"   # 5433 : évite le conflit avec un PostgreSQL local
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-soacha}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  s3:
+    # Stockage objets compatible S3 (vidéos, images, documents). Voir ADR-0007.
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ROOT_USER:-soacha}
+      RUSTFS_SECRET_KEY: ${S3_ROOT_PASSWORD:-soacha-dev-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9000:9000"       # API S3
+      - "127.0.0.1:9001:9001"       # console web
+    volumes:
+      - s3_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+  s3_data:

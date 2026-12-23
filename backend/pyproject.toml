@@ -1,0 +1,65 @@
+[project]
+name = "soacha"
+version = "0.1.0"
+description = "Soacha : audit intelligent des opérations physiques (backend)"
+readme = "README.md"
+authors = [
+    { name = "SotissiRZ", email = "127800989+SotissiRZ@users.noreply.github.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "pydantic-settings>=2.16.4",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle : style de base
+    "F",        # pyflakes : variables inutilisées, imports manquants
+    "I",        # isort : ordre des imports
+    "B",        # bugbear : pièges courants
+    "UP",       # pyupgrade : syntaxe Python moderne
+    "N",        # nommage PEP 8
+    "S",        # bandit : failles de sécurité
+    "SIM",      # simplifications
+    "RUF",      # règles propres à Ruff
+]
+ignore = ["RUF001", "RUF002", "RUF003"]  # caractères français (é, ’) autorisés
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert est normal dans les tests
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=soacha --cov-report=term-missing"
+markers = [
+    "integration: tests qui nécessitent les services Docker (Postgres, MinIO, Redis)",
+]

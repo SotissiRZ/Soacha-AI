@@ -1,0 +1,5 @@
+# Fins de ligne normalisées (Windows écrit CRLF, Linux/Docker attend LF)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
