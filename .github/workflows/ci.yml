@@ -20,7 +20,7 @@ jobs:
           enable-cache: true
 
       - name: Installer les dépendances
-        run: uv sync --locked
+        run: uv sync --locked --all-extras
 
       - name: Format
         run: uv run ruff format --check .

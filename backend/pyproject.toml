@@ -14,6 +14,17 @@ dependencies = [
     "uvicorn[standard]>=0.58.0",
 ]
 
+# Vision : dépendances lourdes (PyTorch, OpenCV), séparées de l'API.
+# Installation : uv sync --extra vision
+[project.optional-dependencies]
+vision = [
+    "opencv-python>=5.1.0.95",
+    "supervision>=0.34.2",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+    "ultralytics>=8.4.254",
+]
+
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
@@ -27,6 +38,23 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
+
+# ---------------------------------------------------------------- uv
+[tool.uv]
+# On ne résout les dépendances que pour les systèmes réellement utilisés :
+# Windows (poste de dev) et Linux (CI, serveurs).
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+
+# PyTorch en version CPU uniquement : la version CUDA de Linux pèse plusieurs Go
+# et notre machine de dev n'a pas de GPU exploitable pour l'inférence.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true  # seuls torch et torchvision viennent de cet index
 
 # ---------------------------------------------------------------- Ruff
 [tool.ruff]

@@ -33,7 +33,7 @@ docker compose --env-file .env -f infra/docker-compose.yml up -d
 
 # 3. Backend
 cd backend
-uv sync
+uv sync --all-extras    # --all-extras : inclut la vision (PyTorch CPU, OpenCV, YOLO)
 uv run pre-commit install --config ../.pre-commit-config.yaml
 uv run uvicorn soacha.main:app --reload
 ```
